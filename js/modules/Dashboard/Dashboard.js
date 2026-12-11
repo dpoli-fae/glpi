@@ -827,6 +827,10 @@ class GLPIDashboard {
     }
 
     refreshDashboard() {
+        if (this.element.hasClass('mini')) {
+            this.element.find('.delete-dashboard')
+                .toggleClass('d-none', this.current_name === 'mini_tickets');
+        }
         const gridstack = $(this.elem_id+" .grid-stack");
         document.querySelectorAll('div[_echarts_instance_]').forEach((el) => {
             window.echarts.getInstanceByDom(el)?.dispose();

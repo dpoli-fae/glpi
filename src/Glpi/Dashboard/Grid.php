@@ -348,7 +348,7 @@ HTML;
                 'class'        => 'dashboard_select form-select',
                 'can_view_all' => $can_view_all,
                 'noselect2'    => true,
-                'context'      => $this->context,
+                'context'      => $mini ?'mini_core': $this->context,
             ]);
         }
 
@@ -361,10 +361,10 @@ HTML;
         $grid_guide   = "";
 
         if (!self::$embed) {
-            if (!$mini && $can_create) {
+            if ($can_create) {
                 $l_tb_icons .= "<button type='button' class='btn btn-sm btn-icon btn-ghost-secondary fs-toggle add-dashboard' data-bs-toggle='tooltip' data-bs-placement='bottom' title='$add_dash_label'><i class='ti ti-plus' aria-hidden='true'></i></button>";
             }
-            if (!$mini && $can_clone) {
+            if ($can_clone) {
                 $r_tb_icons .= "<i class='btn btn-sm btn-icon btn-ghost-secondary ti ti-copy fs-toggle clone-dashboard' data-bs-toggle='tooltip' data-bs-placement='bottom' title='$clone_label'></i>";
             }
             if (!$mini && $can_edit) {
@@ -381,17 +381,20 @@ HTML;
             </div>";
             }
             if ($mini && $can_edit) {
+                $r_tb_icons .= "<i class='btn btn-sm btn-icon btn-ghost-secondary ti ti-share fs-toggle open-embed' data-bs-toggle='tooltip' data-bs-placement='bottom' title='$embed_label'></i>";
                 $rename = <<<HTML
                     <div class='edit-dashboard-properties'>
-                        <button class='btn btn-ghost-danger btn-icon btn-sm fs-2 ms-1 reset-dashboard' title='{$reset_label}'>
-                           <i class='ti ti-refresh' aria-hidden='true' ></i>
+                        <input type='text' class='dashboard-name form-control' value='{$dashboard_title}' size='1'>
+                        <button class='btn btn-ghost-secondary btn-icon btn-sm fs-2 ms-1 save-dashboard-name' title='{$save_label}'>
+                            <i class='ti ti-device-floppy' aria-hidden='true' ></i>
                        </button>
                     </div>
 HTML;
 
             }
-            if (!$mini && $can_purge) {
-                $r_tb_icons .= "<i class='btn btn-sm btn-icon btn-ghost-secondary ti ti-trash fs-toggle delete-dashboard' data-bs-toggle='tooltip' data-bs-placement='bottom' title='$delete_label'></i>";
+            if ($can_purge) {
+                $delete_visibility = $mini && $this->current === 'mini_tickets' ? ' d-none' : '';
+                $r_tb_icons .= "<i class='btn btn-sm btn-icon btn-ghost-secondary ti ti-trash fs-toggle delete-dashboard{$delete_visibility}' data-bs-toggle='tooltip' data-bs-placement='bottom' title='$delete_label'></i>";
             }
             if ($can_edit) {
                 $r_tb_icons .= "<i class='btn btn-sm btn-icon btn-ghost-secondary ti ti-edit fs-toggle edit-dashboard' data-bs-toggle='tooltip' data-bs-placement='bottom' title='$edit_label'></i>";
@@ -414,9 +417,24 @@ HTML;
                </span>
 HTML;
             } else {
+
+            
+            $mini_nav = "";
+                if ($dropdown_dashboards !== "") {
+                    $mini_nav = <<<HTML
+                    <div class="change-dashboard d-flex align-items-center">
+                        {$dropdown_dashboards}
+                    </div>
+HTML;
+                }
+                $mini_reset_visibility = Session::haveRight(Config::$rightname, UPDATE) ? '' : ' d-none';
+
                 $left_toolbar = <<<HTML
-                    <div class="toolbar left-toolbar mb-3 position-relative">
-                        <div class='edit-dashboard-properties'>
+                    <div class="toolbar left-toolbar mb-3 position-relative d-flex align-items-center">
+                        {$mini_nav}
+                        {$l_tb_icons}
+                        {$rename}
+                        <div class='edit-dashboard-properties{$mini_reset_visibility}'>
                             <button class='btn btn-ghost-danger btn-sm ms-1 reset-dashboard'>
                                <i class='ti ti-refresh' aria-hidden='true' ></i>
                                {$reset_label}
@@ -573,7 +591,7 @@ JAVASCRIPT);
                 'batches'       => $batches,
                 'all_cards'     => $cards,
                 'all_widgets'   => $all_widgets,
-                'context'       => $this->context,
+                'context'       => $mini ?'mini_core': $this->context,
                 'embed'         => self::$embed,
                 'token'         => $token,
                 'entities_id'   => Session::getActiveEntity(),
